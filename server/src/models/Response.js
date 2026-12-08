@@ -17,7 +17,8 @@ const responseSchema = new mongoose.Schema(
     status: { type: String, enum: ['in_progress', 'completed'], default: 'in_progress' },
     respondentName: { type: String, default: '' },
   },
-  { timestamps: true }
+  // Concurrent saves of the same conversation fail instead of silently losing messages.
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 export const Response = mongoose.model('Response', responseSchema);

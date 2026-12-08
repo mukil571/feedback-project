@@ -43,6 +43,7 @@ export default function ChatPage() {
   const bottom = useRef(null);
   const inputRef = useRef(null);
   const started = useRef(false);
+  const sending = useRef(false); // blocks double-sends before React re-renders
 
   useEffect(() => {
     if (started.current) return;
@@ -98,7 +99,8 @@ export default function ChatPage() {
   async function send(e) {
     e?.preventDefault();
     const text = input.trim();
-    if (!text || thinking || done || !responseId) return;
+    if (!text || sending.current || done || !responseId) return;
+    sending.current = true;
     setInput('');
     setError('');
     setMessages((m) => [...m, { role: 'user', text }]);
@@ -113,6 +115,7 @@ export default function ChatPage() {
       setMessages((m) => m.slice(0, -1));
       setInput(text);
     } finally {
+      sending.current = false;
       setThinking(false);
       inputRef.current?.focus();
     }

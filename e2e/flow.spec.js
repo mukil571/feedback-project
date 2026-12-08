@@ -31,8 +31,9 @@ test('admin creates a form, a student answers via chat, admin sees the response'
   await student.goto(url);
   const input = student.getByLabel('Your message');
   await expect(student.getByText(/Ask their name|name/i).first()).toBeVisible();
+  const typing = student.getByLabel('Assistant is typing');
   for (const answer of ['Priya', '7', '4', 'More examples please']) {
-    await expect(input).toBeEnabled();
+    await expect(typing).toHaveCount(0); // wait for the bot's reply before answering
     await input.fill(answer);
     await input.press('Enter');
     await expect(student.getByText(answer, { exact: true })).toBeVisible();

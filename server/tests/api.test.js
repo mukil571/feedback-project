@@ -161,3 +161,22 @@ describe('public chat', () => {
     await request(app).get(`/api/public/forms/${b.slug}/responses/${start.body.responseId}`).expect(404);
   });
 });
+
+describe('concurrency', () => {
+  it('never loses messages when two are sent at once', async () => {
+    const agent = await adminAgent();
+    const { slug } = (await agent.post('/api/forms').send(sampleForm)).body.form;
+    const start = await request(app).post(`/api/public/forms/${slug}/start`).expect(201);
+    const base = `/api/public/forms/${slug}/responses/${start.body.responseId}`;
+    const results = await Promise.all([
+      request(app).post(`${base}/messages`).send({ text: 'Priya' }),
+      request(app).post(`${base}/messages`).send({ text: 'Arjun' }),
+    ]);
+    const ok = results.filter((r) => r.status === 200).length;
+    expect(ok).toBeGreaterThanOrEqual(1);
+    results.filter((r) => r.status !== 200).forEach((r) => expect(r.status).toBe(409));
+    const convo = (await request(app).get(base).expect(200)).body;
+    // greeting + one (user, model) pair per accepted message, nothing dropped or interleaved
+    expect(convo.messages).toHaveLength(1 + ok * 2);
+  });
+});
