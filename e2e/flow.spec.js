@@ -18,7 +18,7 @@ test('admin creates a form, a student answers via chat, admin sees the response'
   await page.getByLabel('Form title').fill('E2E lecture feedback');
   await page.getByLabel('What do you want to collect?').fill('Ask their name\nRate the lecture from 1 to 5\nWhat could be improved (optional)');
   await page.getByRole('button', { name: 'Generate questions' }).click();
-  await expect(page.getByLabel('Question 1')).toBeVisible();
+  await expect(page.getByLabel('Question 1', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Answer type for question 2')).toHaveValue('rating');
   await page.getByRole('button', { name: 'Save & get link' }).click();
 
