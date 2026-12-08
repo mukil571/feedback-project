@@ -10,6 +10,8 @@ export const config = {
   // When true (or when no API key is set) a deterministic stub replaces Gemini.
   geminiMock: process.env.GEMINI_MOCK === 'true' || !process.env.GEMINI_API_KEY,
   isProd: process.env.NODE_ENV === 'production',
+  // Secure cookies need HTTPS. Defaults to on in production; set COOKIE_SECURE=false for plain http.
+  cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production',
   maxTurnsPerResponse: Number(process.env.MAX_TURNS) || 40,
   maxMessageLength: 2000,
 };

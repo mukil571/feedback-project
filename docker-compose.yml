@@ -1,0 +1,28 @@
+# One-command setup:  GEMINI_API_KEY=... JWT_SECRET=... docker compose up --build
+# Then open http://localhost:5000
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  app:
+    build:
+      context: .
+      args:
+        VITE_PUBLIC_URL: ${PUBLIC_URL:-}
+    restart: unless-stopped
+    depends_on: [mongo]
+    ports:
+      - "5000:5000"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/feedback
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a long random string}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      CLIENT_URL: ${PUBLIC_URL:-http://localhost:5000}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
+volumes:
+  mongo-data:

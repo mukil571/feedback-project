@@ -54,6 +54,19 @@ Edit `server/.env`:
 npm run dev                  # API on :5000, web app on http://localhost:5173
 ```
 
+No MongoDB yet? Set `MONGODB_URI=memory` to try the app with a throwaway in-memory database.
+All data is lost when the server stops.
+
+### Or: run everything with Docker
+
+```bash
+JWT_SECRET=some-long-random-string GEMINI_API_KEY=your-key docker compose up --build
+```
+
+Open http://localhost:5000. MongoDB runs in its own container and its data is kept in a volume.
+Set `PUBLIC_URL` (e.g. `https://feedback.example.com`) when deploying, so QR codes point to the right
+address. Set `COOKIE_SECURE=true` when you serve it over HTTPS.
+
 ### Testing on a phone
 QR codes point to the address in your browser bar by default. On `localhost` a phone can't open them.
 Set `VITE_PUBLIC_URL=http://<your-computer-LAN-IP>:5173` in `client/.env` and restart.
@@ -70,12 +83,28 @@ npm test
   set `MONGODB_TEST_URI`.
 - Tests always use the mock AI, so they need no Gemini key.
 
+End-to-end browser test (register → create form → student chat → results → close form):
+
+```bash
+npm run e2e:install   # first time only: downloads Chromium
+npm run build
+npm run e2e
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the server tests, the client build and the
+end-to-end test on every push.
+
 ## Production
 
 ```bash
 npm run build                # builds client/dist
 NODE_ENV=production npm start  # Express serves the API and the built React app
 ```
+
+In production, `JWT_SECRET` is required, and login cookies are marked secure (HTTPS only).
+Hosting suggestions:
+- **Render or Railway:** use the Dockerfile.
+- **MongoDB Atlas:** for the database.
 
 ## Project layout
 
