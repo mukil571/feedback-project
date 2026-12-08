@@ -26,6 +26,7 @@ export default defineConfig({
       MONGODB_URI: process.env.MONGODB_URI || 'memory',
       GEMINI_MOCK: 'true',
       JWT_SECRET: 'e2e-secret',
+      AUTH_RATE_LIMIT: '1000',
       CLIENT_URL: `http://localhost:${PORT}`,
     },
   },

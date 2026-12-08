@@ -1,10 +1,19 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
 import { Admin } from '../models/Admin.js';
 import { COOKIE_NAME, cookieOptions, requireAuth, signToken } from '../middleware/auth.js';
 
 const router = Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Number(process.env.AUTH_RATE_LIMIT) || 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many attempts, please try again in a few minutes' },
+});
 
 const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
@@ -16,7 +25,7 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-router.post('/register', async (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   const { name, email, password } = registerSchema.parse(req.body);
   if (await Admin.exists({ email: email.toLowerCase() })) {
     return res.status(409).json({ error: 'An account with this email already exists' });
@@ -26,7 +35,7 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ admin: admin.toPublic() });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
   const admin = await Admin.findOne({ email: email.toLowerCase() });
   if (!admin || !(await bcrypt.compare(password, admin.passwordHash))) {
