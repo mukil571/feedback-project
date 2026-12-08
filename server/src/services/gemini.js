@@ -7,21 +7,31 @@ import { coerceValue } from './fields.js';
 
 let client;
 function getClient() {
-  if (!client) client = new GoogleGenAI({ apiKey: config.geminiApiKey });
+  if (!client) client = new GoogleGenAI({ apiKey: config.geminiApiKey, apiVersion: 'v1beta' });
   return client;
 }
 
 async function generateJson({ systemInstruction, contents, schema, temperature = 0.4 }) {
-  const res = await getClient().models.generateContent({
-    model: config.geminiModel,
-    contents,
-    config: {
-      systemInstruction,
-      temperature,
-      responseMimeType: 'application/json',
-      responseJsonSchema: schema,
-    },
-  });
+  let res;
+  try {
+    res = await getClient().models.generateContent({
+      model: config.geminiModel,
+      contents,
+      config: {
+        systemInstruction,
+        temperature,
+        responseMimeType: 'application/json',
+        responseJsonSchema: schema,
+      },
+    });
+  } catch (err) {
+    console.error('Gemini request failed:', err?.status || '', err?.message);
+    const status = Number(err?.status);
+    const message = status === 429
+      ? 'The AI is busy right now, please try again in a moment'
+      : 'The AI service is unavailable right now, please try again';
+    throw Object.assign(new Error(message), { status: status === 429 ? 429 : 502 });
+  }
   const text = res.text || '{}';
   try {
     return JSON.parse(text);

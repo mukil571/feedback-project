@@ -16,8 +16,10 @@ function Stat({ label, value }) {
 export default function Dashboard() {
   const [forms, setForms] = useState(null);
   const [error, setError] = useState('');
+  const [aiMode, setAiMode] = useState('');
 
   useEffect(() => {
+    api.get('/health').then((r) => setAiMode(r.data.aiMode)).catch(() => {});
     api.get('/forms').then((r) => setForms(r.data.forms)).catch((e) => setError(errorMessage(e)));
   }, []);
 
@@ -53,6 +55,12 @@ export default function Dashboard() {
         <Stat label="Completed responses" value={totals.completed} />
       </div>
 
+      {aiMode === 'mock' && (
+        <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Demo mode: no Gemini API key is configured, so a simple scripted bot asks the questions in order.
+          Add <code className="font-mono">GEMINI_API_KEY</code> to <code className="font-mono">server/.env</code> for the real AI.
+        </p>
+      )}
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
       {forms.length === 0 ? (
